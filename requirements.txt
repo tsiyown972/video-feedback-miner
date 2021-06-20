@@ -1,0 +1,15 @@
+numpy
+pandas
+scipy
+matplotlib
+wordcloud
+jieba
+snownlp
+scikit-learn
+gensim
+pyLDAvis
+torch
+transformers
+requests
+pyyaml
+pytest

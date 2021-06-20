@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "video-feedback-miner"
+version = "1.0.0"
+description = "视频评论与弹幕的情感分析与主题挖掘（BERT/LSTM 情感分类 + 关键词 + LDA + 弹幕爆发分析）"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy", "pandas", "scipy", "matplotlib", "wordcloud",
+    "jieba", "snownlp", "scikit-learn", "gensim", "pyLDAvis",
+    "torch", "transformers", "requests", "pyyaml",
+]
+
+[project.scripts]
+vfm = "vfm.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = [
+    "ignore::DeprecationWarning",
+    "ignore::FutureWarning",
+    "ignore::UserWarning",
+]

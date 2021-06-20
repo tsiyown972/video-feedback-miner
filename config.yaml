@@ -1,0 +1,119 @@
+# ===== video-feedback-miner 全局配置 =====
+target_movie: 大鱼海棠
+
+paths:
+  data_dir: data          # 相对项目根目录
+  output_dir: outputs
+
+crawler:
+  source: demo            # demo | bilibili | tencent
+  keyword: 大鱼海棠
+  max_videos: 3           # B站：搜索后取前 N 个视频
+  max_comment_pages: 15   # 每个视频最多翻多少页评论（20 条/页）
+  max_danmaku_videos: 3   # 最多抓几个视频的弹幕
+  delay_seconds: 0.5
+  timeout: 15
+  bilibili:
+    # 也可在命令行用 --bvid 指定，留空则按 keyword 搜索
+    bvid: ""
+    # 可选：登录后的浏览器 Cookie（含 SESSDATA）。不带 Cookie 时评论接口往往只返回每个视频前 3 条一级评论
+    cookie: ""
+  tencent:
+    vid: ""               # 腾讯视频 vid，例如 xxxxx
+    comment_id: ""        # 腾讯视频评论接口所需 id
+
+preprocess:
+  min_unique_ratio: 0.5   # 保留 len(set(s))/len(s) > 0.5 的文本
+  min_length: 1
+  dedupe: false
+  user_dict:
+    - 大鱼海棠
+    - 椿
+    - 湫
+    - 鲲
+    - 灵婆
+    - 鼠婆
+    - 周深
+    - 国漫
+    - 国产动漫
+    - 绿茶
+    - 三观
+    - 画风
+    - 配乐
+    - 配音
+    - 台词
+    - 湫椿
+    - 椿湫
+    - 导演
+    - 编剧
+    - 烂尾
+    - 泪目
+    - 高能
+    - 名场面
+
+sentiment:
+  snow_pos_threshold: 0.6
+  snow_neg_threshold: 0.4
+  # 百度 AI 开放平台 NLP（留空则读取环境变量 BAIDU_AI_API_KEY / BAIDU_AI_SECRET_KEY）
+  baidu_api_key: ""
+  baidu_secret_key: ""
+  adjudication: heuristic  # heuristic | manual
+  neutral_margin: 0.15     # 仲裁综合分落入 [-margin, margin] 判为中立
+
+models:
+  seed: 42
+  test_size: 0.2
+  val_size: 0.1
+  main_model: auto         # auto(按准确率取优) | bert | lstm
+  bert:
+    name: uer/chinese_roberta_L-2_H-128
+    mirror: https://hf-mirror.com
+    pretrained: true
+    max_len: 64
+    batch_size: 16
+    epochs: 2
+    lr: 0.0001
+    weight_decay: 0.01
+    max_samples: 0          # 0 表示不限制
+  lstm:
+    emb_dim: 128
+    hidden_dim: 128
+    num_layers: 2
+    dropout: 0.3
+    batch_size: 32
+    epochs: 6
+    lr: 0.001
+    max_len: 96
+    min_freq: 1
+    max_vocab: 20000
+  predict_batch_size: 64
+
+keywords:
+  topn: 20
+  method: tfidf            # tfidf | textrank
+  wordcloud_topn: 120
+
+lda:
+  n_topics: 3
+  k_mode: fixed            # fixed=固定 n_topics | auto=按一致性取优
+  k_candidates: [2, 3, 4, 5]
+  max_df: 0.99
+  min_df: 0.002
+  n_top_words: 30
+  max_iter: 30
+  learning_method: batch
+  random_state: 42
+  compute_k_selection: true
+
+burst:
+  window_minutes: 2
+  top_k: 3
+  min_gap_minutes: 10
+  min_danmaku_per_minute: 3
+  top_keywords: 12
+  n_topic_words: 10
+  sentiment_line_max_points: 120
+
+report:
+  title: 视频评论与弹幕的情感分析与主题挖掘
+  subtitle: 基于《大鱼海棠》B站与腾讯视频评论及弹幕的实证分析
